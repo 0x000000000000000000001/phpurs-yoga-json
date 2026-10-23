@@ -1,6 +1,6 @@
 <?php
 
-$exports['_parseJSON'] = function($payload) {
+$exports['_parseJSON'] = function ($payload) {
     return \json_decode($payload, false, 512, JSON_THROW_ON_ERROR);
 };
 
@@ -11,8 +11,17 @@ $undefined = $GLOBALS['__Purs_Undefined'];
 
 $exports['_undefined'] = $undefined;
 
-function strip_undefined($data, $undef) {
-    if ($data instanceof \GMP) { return \gmp_strval($data, 10); } if (is_object($data)) {
+function strip_undefined($data, $undef)
+{
+    // JSON has no undefined value; array entries become null, object fields
+    // are omitted by the property loop below.
+    if ($data === $undef) {
+        return null;
+    }
+    if ($data instanceof \GMP) {
+        return \gmp_strval($data, 10);
+    }
+    if (is_object($data)) {
         $result = new \stdClass();
         foreach ($data as $k => $v) {
             if ($v !== $undef) {
@@ -30,11 +39,11 @@ function strip_undefined($data, $undef) {
     return $data;
 }
 
-$exports['_unsafeStringify'] = function($data) use ($undefined) {
+$exports['_unsafeStringify'] = function ($data) use ($undefined) {
     return \json_encode(strip_undefined($data, $undefined));
 };
 
-$exports['_unsafePrettyStringify'] = function($spaces, $data) use ($undefined) {
+$exports['_unsafePrettyStringify'] = function ($spaces, $data) use ($undefined) {
     return \json_encode(strip_undefined($data, $undefined), JSON_PRETTY_PRINT);
 };
 
