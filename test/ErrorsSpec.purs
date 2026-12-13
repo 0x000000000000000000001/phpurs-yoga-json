@@ -80,5 +80,5 @@ spec = describe "Errors" do
 
 getErrorPath ∷ ∀ a. ReadForeign a ⇒ Proxy a → String → Maybe (Array String)
 getErrorPath _ x = do
-  let e = (readJSON x ∷ _ a) # blush
+  let e = (readJSON x ∷ E a) # blush
   (e <#> map toJSONPath <#> Array.fromFoldable)

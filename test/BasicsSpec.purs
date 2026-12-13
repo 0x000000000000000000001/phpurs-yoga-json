@@ -29,7 +29,7 @@ import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 import Test.Util (roundtrips)
 import Type.Proxy (Proxy(..))
-import Yoga.JSON (class ReadForeign, class WriteForeign, readJSON, writeJSON)
+import Yoga.JSON (class ReadForeign, class WriteForeign, E, readJSON, writeJSON)
 import Yoga.JSON.Variant (TaggedVariant(..), UntaggedVariant(..))
 import Yoga.Tree (Tree, mkLeaf, mkTree, showTree)
 
@@ -76,7 +76,7 @@ spec = describe "En- and decoding" do
         inputStr = """{ "number":1, "big": 18014398509481982, "mediumBig": 1652955871799, "smallBig": 10 }"""
         expected = """{"smallBig":"10","number":1,"mediumBig":"1652955871799","big":"18014398509481982"}"""
 
-        parsed ∷ _ ({ number ∷ Int, mediumBig ∷ BigInt, big ∷ BigInt, smallBig ∷ BigInt })
+        parsed ∷ E ({ number ∷ Int, mediumBig ∷ BigInt, big ∷ BigInt, smallBig ∷ BigInt })
         parsed = readJSON inputStr
         stringified = parsed <#> writeJSON
       stringified `shouldEqual` (Right expected)
@@ -88,7 +88,7 @@ spec = describe "En- and decoding" do
         expected = { big, smallBig }
         json = writeJSON expected
 
-        parsed ∷ _ ({ big ∷ BigInt, smallBig ∷ BigInt })
+        parsed ∷ E ({ big ∷ BigInt, smallBig ∷ BigInt })
         parsed = readJSON json
       parsed `shouldEqual` (Right expected)
 
@@ -155,7 +155,7 @@ spec = describe "En- and decoding" do
       let expected = """{"value":"e","type":"erwin"}"""
       res `shouldEqual` expected
       let
-        parsed ∷ _ (TaggedVariant "type" "value" ExampleVariant)
+        parsed ∷ E (TaggedVariant "type" "value" ExampleVariant)
         parsed = readJSON expected
       (un TaggedVariant <$> parsed) `shouldEqual` Right bareVariant
 
@@ -167,7 +167,7 @@ spec = describe "En- and decoding" do
       let expected = "\"e\""
       res `shouldEqual` expected
       let
-        parsed ∷ _ (UntaggedVariant ExampleVariant)
+        parsed ∷ E (UntaggedVariant ExampleVariant)
         parsed = readJSON expected
       (un UntaggedVariant <$> parsed) `shouldEqual` Right bareVariant
 
